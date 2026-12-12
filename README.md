@@ -13,7 +13,10 @@ Acesse a página do projeto [Bling para Magento 2](https://eloom.tech/bling) e t
 | Requisito | Versão |
 | ------ | ----------- |
 | Magento Open Source, Adobe Commerce | >= 2.4.x |
-| PHP, PHP-FPM | 7.3, 7.4 |
+| Magento Framework (Composer) | 103.0.* |
+| PHP, PHP-FPM | ~8.4 |
+
+Os requisitos do `composer.json` são a referência para a instalação deste código-fonte.
 
 ## Recursos e Funcionalidades
 

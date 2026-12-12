@@ -16,70 +16,53 @@ declare(strict_types=1);
 namespace Eloom\BlingNfe\Observer;
 
 use Eloom\BlingNfe\Api\Data\NfeInterface;
+use Eloom\BlingNfe\Api\Data\NfeInterfaceFactory;
 use Eloom\BlingNfe\Api\NfeRepositoryInterface;
 use Eloom\BlingNfe\Helper\Data as Helper;
-use Magento\Framework\App\ObjectManager;
+use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 
 class NFeSave implements ObserverInterface {
-	
-	/**
-	 * @var NfeRepositoryInterface
-	 */
-	private $nfeRepository;
-	
-	/**
-	 * @var Helper
-	 */
-	private $helper;
-	
-	/**
-	 * @var OrderRepositoryInterface
-	 */
-	protected $orderRepository;
-	
-	public function __construct(NfeRepositoryInterface   $nfeRepository,
-	                            Helper                   $helper,
-	                            OrderRepositoryInterface $orderRepository) {
-		$this->nfeRepository = $nfeRepository;
-		$this->helper = $helper;
-		$this->orderRepository = $orderRepository;
-	}
-	
-	/**
-	 * @inheritdoc
-	 */
-	public function execute(Observer $observer) {
-		$nfeResponse = $observer->getEvent()->getNfe();
-		$storeId = $observer->getEvent()->getStoreId();
-		$orderId = $observer->getEvent()->getOrderId();
-		$orderStatus = $observer->getEvent()->getOrderStatus();
-		$dto = $this->helper->getOrderStatusNfeAR($orderStatus, $storeId);
-		
-		/**
-		 * Persist
-		 */
-		foreach ($nfeResponse->getNfes() as $nfe) {
-			$createdAt = new \DateTime('NOW');
-			$nfeModel = ObjectManager::getInstance()->get(NfeInterface::class);
-			$nfeModel->setOrderId($orderId);
-			$nfeModel->setCreatedAt($createdAt->format('Y-m-d H:i:s'));
-			$nfeModel->setBlingId($nfe->getId());
-			$nfeModel->setBlingNumber($nfe->getNumber());
-			$nfeModel->setTrackingNumber('WAITING');
-			$nfeModel->setAccessKey('WAITING');
-			
-			if ($nfe->hasTracker()) {
-				$nfeModel->setTrackingNumber($nfe->getTracker(0));
-			}
-			$this->nfeRepository->save($nfeModel);
-			
-			$order = $this->orderRepository->get($orderId);
-			$order->addStatusToHistory($dto->getFinal(), sprintf(__('New NF-e %s for Order #%s.'), $nfe->getNumber(), $orderId))
-				->setIsCustomerNotified(true)
-				->save();
-		}
-	}
+
+  public function __construct(private NfeRepositoryInterface   $nfeRepository,
+                              private NfeInterfaceFactory      $nfeFactory,
+                              private SearchCriteriaBuilder    $searchCriteriaBuilder,
+                              private Helper                   $helper,
+                              private OrderRepositoryInterface $orderRepository) {
+  }
+
+  /**
+   * @inheritdoc
+   */
+  public function execute(Observer $observer) {
+    $nfeResponse = $observer->getEvent()->getNfe();
+    $storeId = $observer->getEvent()->getStoreId();
+    $orderId = $observer->getEvent()->getOrderId();
+    $orderStatus = $observer->getEvent()->getOrderStatus();
+    $dto = $this->helper->getOrderStatusNfeAR($orderStatus, $storeId);
+
+    $searchCriteria = $this->searchCriteriaBuilder
+      ->addFilter(NfeInterface::BLING_NUMBER, $nfeResponse->getNumero())
+      ->setPageSize(1)
+      ->create();
+
+    $existingNfes = $this->nfeRepository->getList($searchCriteria)->getItems();
+    $nfeModel = $existingNfes[0] ?? $this->nfeFactory->create();
+    if ($nfeModel->getNfeId() === null) {
+      $createdAt = new \DateTime('NOW');
+      $nfeModel->setCreatedAt($createdAt->format('Y-m-d H:i:s'));
+    }
+
+    $nfeModel->setOrderId($orderId);
+    $nfeModel->setBlingId($nfeResponse->getId());
+    $nfeModel->setBlingNumber($nfeResponse->getNumero());
+    $this->nfeRepository->save($nfeModel);
+
+    $order = $this->orderRepository->get($orderId);
+    $order->addStatusToHistory($dto->getFinal(), __('NF-e %1 generated', $nfeResponse->getNumero()))
+      ->setIsCustomerNotified(true)
+      ->save();
+  }
 }

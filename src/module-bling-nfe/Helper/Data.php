@@ -15,9 +15,9 @@ declare(strict_types=1);
 
 namespace Eloom\BlingNfe\Helper;
 
-use Eloom\BlingNfe\Lib\Dto\OrderStatus;
-use Eloom\BlingNfe\Lib\Dto\ShipFromBling;
-use Eloom\BlingNfe\Lib\Dto\ShipToBling;
+use Eloom\BlingNfe\Dto\OrderStatus;
+use Eloom\BlingNfe\Dto\ShipFromBling;
+use Eloom\BlingNfe\Dto\ShipToBling;
 use Magento\Framework\App\Helper\AbstractHelper;
 use Magento\Framework\App\Helper\Context;
 use Magento\Framework\App\ObjectManager;
@@ -31,43 +31,34 @@ class Data extends AbstractHelper {
 
   const XML_PATH_AR_ACTIVE = 'eloom_bling/nfe_ar/active';
 
-  const XML_PATH_AR_SERIE = 'eloom_bling/nfe_ar/serie';
-
   const XML_PATH_AR_COMMENT = 'eloom_bling/nfe_ar/comment';
 
   const XML_PATH_AR_ORDER_STATUS = 'eloom_bling/nfe_ar/order_status';
 
-  const XML_PATH_SHIP_TO_BLING = 'eloom_bling/nfe/ship_to_bling';
+  const XML_PATH_SHIPPING_TO_BLING = 'eloom_bling/nfe_shipping/to_bling';
 
-  const XML_PATH_STATUS_TO_SHIP = 'eloom_bling/nfe/status_to_ship';
+  const XML_PATH_TRACKING_STATUS_TO_SHIPPING = 'eloom_bling/nfe_tracking/status_to_shipping';
 
-  const XML_PATH_SHIP_FROM_BLING = 'eloom_bling/nfe/ship_from_bling';
+  const XML_PATH_TRACKING_FROM_BLING = 'eloom_bling/nfe_tracking/from_bling';
 
-  protected $storeManager;
-
-  public function __construct(Context               $context,
-                              StoreManagerInterface $storeManager) {
-    $this->storeManager = $storeManager;
+  public function __construct(Context                       $context,
+                              private StoreManagerInterface $storeManager) {
     parent::__construct($context);
   }
 
-  public function isActiveAR($storeId = null) {
+  public function isActiveAR($storeId) {
     return (bool)$this->scopeConfig->getValue(self::XML_PATH_AR_ACTIVE, ScopeInterface::SCOPE_STORE, $storeId);
   }
 
-  public function getCommentAR($storeId = null) {
+  public function getCommentAR($storeId) {
     return $this->scopeConfig->getValue(self::XML_PATH_AR_COMMENT, ScopeInterface::SCOPE_STORE, $storeId);
   }
 
-  public function getSerieAR($storeId = null) {
-    return $this->scopeConfig->getValue(self::XML_PATH_AR_SERIE, ScopeInterface::SCOPE_STORE, $storeId);
+  public function getOrderStatusToShip($storeId) {
+    return $this->scopeConfig->getValue(self::XML_PATH_TRACKING_STATUS_TO_SHIPPING, ScopeInterface::SCOPE_STORE, $storeId);
   }
 
-  public function getOrderStatusToShip($storeId = null) {
-    return $this->scopeConfig->getValue(self::XML_PATH_STATUS_TO_SHIP, ScopeInterface::SCOPE_STORE, $storeId);
-  }
-
-  private function getSerializedOrderStatusAR($storeId = null) {
+  private function getSerializedOrderStatusAR($storeId) {
     $value = $this->scopeConfig->getValue(self::XML_PATH_AR_ORDER_STATUS, ScopeInterface::SCOPE_STORE, $storeId);
     if ($this->isSerialized($value)) {
       $unserializer = ObjectManager::getInstance()->get(Unserialize::class);
@@ -78,7 +69,7 @@ class Data extends AbstractHelper {
     return $unserializer->unserialize($value);
   }
 
-  public function isAllowedToGenerateNfeAR($status, $storeId = null) {
+  public function isAllowedToGenerateNfeAR($status, $storeId) {
     $isEnabled = false;
 
     $maps = $this->getSerializedOrderStatusAR($storeId);
@@ -92,7 +83,7 @@ class Data extends AbstractHelper {
     return $isEnabled;
   }
 
-  public function getOrderStatusNfeAR($status, $storeId = null): ?OrderStatus {
+  public function getOrderStatusNfeAR($status, $storeId): ?OrderStatus {
     $dto = null;
 
     $maps = $this->getSerializedOrderStatusAR($storeId);
@@ -106,8 +97,8 @@ class Data extends AbstractHelper {
     return $dto;
   }
 
-  private function getSerializedShipToBling($storeId = null) {
-    $value = $this->scopeConfig->getValue(self::XML_PATH_SHIP_TO_BLING, ScopeInterface::SCOPE_STORE, $storeId);
+  private function getSerializedShipToBling($storeId) {
+    $value = $this->scopeConfig->getValue(self::XML_PATH_SHIPPING_TO_BLING, ScopeInterface::SCOPE_STORE, $storeId);
     if ($this->isSerialized($value)) {
       $unserializer = ObjectManager::getInstance()->get(Unserialize::class);
     } else {
@@ -117,7 +108,7 @@ class Data extends AbstractHelper {
     return $unserializer->unserialize($value);
   }
 
-  public function getShipToBling($method, $storeId = null): ?ShipToBling {
+  public function getShipToBling($method, $storeId): ?ShipToBling {
     $dto = null;
 
     $maps = $this->getSerializedShipToBling($storeId);
@@ -131,8 +122,8 @@ class Data extends AbstractHelper {
     return $dto;
   }
 
-  private function getSerializedShipFromBling($storeId = null) {
-    $value = $this->scopeConfig->getValue(self::XML_PATH_SHIP_FROM_BLING, ScopeInterface::SCOPE_STORE, $storeId);
+  private function getSerializedShipFromBling($storeId) {
+    $value = $this->scopeConfig->getValue(self::XML_PATH_TRACKING_FROM_BLING, ScopeInterface::SCOPE_STORE, $storeId);
     if ($this->isSerialized($value)) {
       $unserializer = ObjectManager::getInstance()->get(Unserialize::class);
     } else {
@@ -142,7 +133,7 @@ class Data extends AbstractHelper {
     return $unserializer->unserialize($value);
   }
 
-  public function getShipFromBling($method, $storeId = null): ?ShipFromBling {
+  public function getShipFromBling($method, $storeId): ?ShipFromBling {
     $dto = null;
 
     $maps = $this->getSerializedShipFromBling($storeId);

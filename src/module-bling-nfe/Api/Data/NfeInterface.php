@@ -25,7 +25,6 @@ interface NfeInterface extends ExtensibleDataInterface {
   const BLING_ID = 'bling_id';
   const TRACKING_NUMBER = 'tracking_number';
   const ORDER_ID = 'order_id';
-  const STATUS = 'status';
   const ACCESS_KEY = 'access_key';
   const BLING_NUMBER = 'bling_number';
 
@@ -121,19 +120,6 @@ interface NfeInterface extends ExtensibleDataInterface {
    * @return \Eloom\BlingNfe\Api\Data\NfeInterface
    */
   public function setAccessKey($accessKey);
-
-  /**
-   * Get status
-   * @return string|null
-   */
-  public function getStatus();
-
-  /**
-   * Set status
-   * @param string $status
-   * @return \Eloom\BlingNfe\Api\Data\NfeInterface
-   */
-  public function setStatus($status);
 
   /**
    * Get created_at

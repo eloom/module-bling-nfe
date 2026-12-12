@@ -49,7 +49,7 @@
 				<item name="config" xsi:type="array">
 					<item name="filter" xsi:type="string">textRange</item>
 					<item name="sorting" xsi:type="string">asc</item>
-					<item name="label" xsi:type="string" translate="true">NF-e Number</item>
+					<item name="label" xsi:type="string" translate="true">NF-e number</item>
 				</item>
 			</argument>
 		</column>
@@ -59,7 +59,7 @@
 				<item name="config" xsi:type="array">
 					<item name="filter" xsi:type="string">textRange</item>
 					<item name="sorting" xsi:type="string">asc</item>
-					<item name="label" xsi:type="string" translate="true">NF-e Access Key</item>
+					<item name="label" xsi:type="string" translate="true">NF-e access Key</item>
 				</item>
 			</argument>
 		</column>
@@ -69,7 +69,7 @@
 				<item name="config" xsi:type="array">
 					<item name="filter" xsi:type="string">textRange</item>
 					<item name="sorting" xsi:type="string">asc</item>
-					<item name="label" xsi:type="string" translate="true">Tracking Number</item>
+					<item name="label" xsi:type="string" translate="true">Tracking number</item>
 				</item>
 			</argument>
 		</column>

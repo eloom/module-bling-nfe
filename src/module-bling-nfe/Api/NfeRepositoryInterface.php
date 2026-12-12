@@ -15,55 +15,57 @@ declare(strict_types=1);
 
 namespace Eloom\BlingNfe\Api;
 
+use Eloom\BlingNfe\Api\Data\NfeInterface;
 use Magento\Framework\Api\SearchCriteriaInterface;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Exception\NoSuchEntityException;
 
 interface NfeRepositoryInterface {
 
   /**
    * Save Nfe
-   * @param \Eloom\BlingNfe\Api\Data\NfeInterface $nfe
-   * @return \Eloom\BlingNfe\Api\Data\NfeInterface
-   * @throws \Magento\Framework\Exception\LocalizedException
+   *
+   * @param NfeInterface $nfe
+   * @return NfeInterface
+   * @throws LocalizedException
    */
-  public function save(
-    \Eloom\BlingNfe\Api\Data\NfeInterface $nfe
-  );
+  public function save(NfeInterface $nfe): NfeInterface;
 
   /**
    * Retrieve Nfe
+   *
    * @param string $nfeId
-   * @return \Eloom\BlingNfe\Api\Data\NfeInterface
-   * @throws \Magento\Framework\Exception\LocalizedException
+   * @return NfeInterface
+   * @throws LocalizedException
    */
-  public function get($nfeId);
+  public function get($nfeId): NfeInterface;
 
   /**
    * Retrieve Nfe matching the specified criteria.
-   * @param \Magento\Framework\Api\SearchCriteriaInterface $searchCriteria
-   * @return \Eloom\BlingNfe\Api\Data\NfeSearchResultsInterface
-   * @throws \Magento\Framework\Exception\LocalizedException
+   *
+   * @param SearchCriteriaInterface $searchCriteria
+   * @return NfeSearchResultsInterface
+   * @throws LocalizedException
    */
-  public function getList(
-    \Magento\Framework\Api\SearchCriteriaInterface $searchCriteria
-  );
+  public function getList(SearchCriteriaInterface $searchCriteria): NfeSearchResultsInterface;
 
   /**
    * Delete Nfe
-   * @param \Eloom\BlingNfe\Api\Data\NfeInterface $nfe
+   *
+   * @param NfeInterface $nfe
    * @return bool true on success
-   * @throws \Magento\Framework\Exception\LocalizedException
+   * @throws LocalizedException
    */
-  public function delete(
-    \Eloom\BlingNfe\Api\Data\NfeInterface $nfe
-  );
+  public function delete(NfeInterface $nfe): bool;
 
   /**
    * Delete Nfe by ID
+   *
    * @param string $nfeId
    * @return bool true on success
-   * @throws \Magento\Framework\Exception\NoSuchEntityException
-   * @throws \Magento\Framework\Exception\LocalizedException
+   * @throws NoSuchEntityException
+   * @throws LocalizedException
    */
-  public function deleteById($nfeId);
+  public function deleteById($nfeId): bool;
 }
 

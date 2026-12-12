@@ -7,12 +7,11 @@
 		<constraint xsi:type="primary" referenceId="PRIMARY">
 			<column name="nfe_id"/>
 		</constraint>
-		<column name="order_id" nullable="true" xsi:type="int" comment="order_id" identity="false"/>
+		<column name="order_id" nullable="false" xsi:type="varchar" comment="order_id" length="50" />
+		<column name="bling_id" nullable="false" xsi:type="varchar" comment="bling_id" length="50" />
 		<column name="bling_number" nullable="true" xsi:type="varchar" comment="bling_number" length="255"/>
-		<column name="tracking_number" nullable="true" xsi:type="varchar" comment="tracking_number" length="255" default="WAITING"/>
-		<column name="bling_id" nullable="true" xsi:type="int" comment="bling_id" identity="false"/>
-		<column name="access_key" nullable="true" xsi:type="varchar" comment="access_key" length="255" default="WAITING"/>
-		<column name="status" nullable="true" xsi:type="varchar" comment="status" length="255"/>
+		<column name="tracking_number" nullable="true" xsi:type="varchar" comment="tracking_number" length="255"/>
+		<column name="access_key" nullable="true" xsi:type="varchar" comment="access_key" length="255"/>
 		<column name="created_at" nullable="true" xsi:type="datetime" comment="created_at" />
 		<column name="danfe_url" nullable="true" xsi:type="text" comment="danfe_url"/>
 	</table>

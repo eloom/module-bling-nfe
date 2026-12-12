@@ -8,8 +8,8 @@
 	            type="Eloom\BlingNfe\Model\Data\Nfe"/>
 	
 	<preference for="Eloom\BlingNfe\Api\Data\NfeSearchResultsInterface"
-	            type="Magento\Framework\Api\SearchResults"/>
-	
+	            type="Eloom\BlingNfe\Model\Data\NfeSearchResults"/>
+
 	<virtualType name="OrderNfeGridFilterPool"
 	             type="Magento\Framework\View\Element\UiComponent\DataProvider\FilterPool">
 		<arguments>

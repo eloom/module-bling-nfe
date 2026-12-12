@@ -16,8 +16,8 @@ declare(strict_types=1);
 namespace Eloom\BlingNfe\Controller\Adminhtml\Nfe;
 
 use Eloom\BlingNfe\Helper\Data as Helper;
-use Eloom\BlingNfe\Lib\Builder\Request\NFe\CreateNFeBuilder as CreateNFeRequestBuilder;
-use Eloom\BlingNfe\Lib\Builder\Response\NFe\CreateNFeBuilder as CreateNFeRespondeBuilder;
+use Eloom\BlingNfe\Request\CreateNFeDataBuilder as CreateNFeRequestBuilder;
+use Eloom\BlingNfe\Response\CreateNFeHandler as CreateNFeRespondeBuilder;
 use Eloom\BlingNfe\Service\NfeService;
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
@@ -27,52 +27,19 @@ use Psr\Log\LoggerInterface;
 
 class MassGenerate extends Action {
 
-  /**
-   * @var CollectionFactory
-   */
-  protected $collectionFactory;
+  private const PAGE_SIZE = 10;
 
-  protected $logger;
-
-  /**
-   * @var ManagerInterface
-   */
-  protected $messageManager;
-
-  /**
-   * @var NfeService
-   */
-  protected $nfeService;
-
-  /**
-   * @var CreateNFeRequestBuilder
-   */
-  protected $createNfeRequestBuilder;
-
-  /**
-   * @var CreateNFeRespondeBuilder
-   */
-  protected $createNfeResponseBuilder;
-
-  private $helper;
-
-  public function __construct(Context                  $context,
-                              CollectionFactory        $collectionFactory,
-                              LoggerInterface          $logger,
-                              ManagerInterface         $messageManager,
-                              NfeService               $nfeService,
-                              CreateNFeRequestBuilder  $createNfeRequestBuilder,
-                              CreateNFeRespondeBuilder $createNfeResponseBuilder,
-                              Helper                   $helper) {
-    $this->collectionFactory = $collectionFactory;
-    $this->logger = $logger;
-    $this->messageManager = $messageManager;
-    $this->nfeService = $nfeService;
-    $this->createNfeRequestBuilder = $createNfeRequestBuilder;
-    $this->createNfeResponseBuilder = $createNfeResponseBuilder;
-    $this->helper = $helper;
-
+  public function __construct(Context                          $context,
+                              private CollectionFactory        $collectionFactory,
+                              private LoggerInterface          $logger,
+                              ManagerInterface                 $messageManager,
+                              private NfeService               $nfeService,
+                              private CreateNFeRequestBuilder  $createNfeRequestBuilder,
+                              private CreateNFeRespondeBuilder $createNfeResponseBuilder,
+                              private Helper                   $helper) {
     parent::__construct($context);
+
+    $this->messageManager = $messageManager;
   }
 
   public function execute() {
@@ -86,30 +53,24 @@ class MassGenerate extends Action {
 
     $collection = $this->collectionFactory->create();
     $collection->addFieldToFilter('entity_id', ['in' => $orderIds]);
-    $collection->getSelect()->limit(10);
+    $collection->getSelect()->limit(self::PAGE_SIZE);
 
     foreach ($collection as $order) {
       try {
         if (!$this->helper->isActiveAR($order->getStoreId())) {
           throw new \Exception("Please enable NF-e / AR generation.");
         }
-        $this->logger->info('NF-e for Order Id ' . $order->getId());
 
-        $orderNfeRequest = $this->createNfeRequestBuilder->build($order);
-        $json = $this->nfeService->toXml($orderNfeRequest)->create();
-        $orderNfeResponse = $this->createNfeResponseBuilder->build($json);
+        $nfeRequest = $this->createNfeRequestBuilder->build($order);
+        $nfeResponse = $this->nfeService->create($order->getStoreId(), $nfeRequest);
+        $orderNfeResponse = $this->createNfeResponseBuilder->build($nfeResponse);
 
-        if ($orderNfeResponse->hasErrors()) {
-          foreach ($orderNfeResponse->getErrors() as $error) {
-            $this->messageManager->addNotice(sprintf(__("Order %s - Error %s - %s"), $order->getIncrementId(), $error->getCode(), $error->getMessage()));
-          }
-        }
-        foreach ($orderNfeResponse->getNfes() as $nfe) {
-          $this->messageManager->addSuccess(sprintf(__("Order %s - Successfully generated NF-e %s."), $order->getIncrementId(), $nfe->getNumber()));
-        }
+        $this->messageManager->addSuccess(__("Order %1 - Successfully generated NF-e %2",
+          $order->getIncrementId(),
+          $orderNfeResponse->getNumero()
+        ));
 
-        $this->_eventManager->dispatch(
-          'eloom_blingnfe_admin_sales_order_nfe_save',
+        $this->_eventManager->dispatch('eloom_blingnfe_admin_sales_order_nfe_save',
           [
             'store_id' => $order->getStoreId(),
             'order_id' => $order->getId(),
@@ -118,9 +79,14 @@ class MassGenerate extends Action {
           ]
         );
       } catch (\Exception $e) {
-        $this->messageManager->addNotice(sprintf(__($e->getMessage()), $order->getIncrementId()));
-        $this->logger->critical($e);
+        $this->messageManager->addNotice(__($e->getMessage()));
+        $this->logger->critical('Exception', [
+          'message' => $e->getMessage(),
+          'trace' => $e->getTraceAsString()
+        ]);
       }
+
+      usleep(NfeService::BLING_REQUEST_INTERVAL_MICROSECONDS);
     }
 
     return $this->_redirect('sales/order/index');

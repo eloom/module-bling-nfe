@@ -25,59 +25,61 @@ use Magento\Sales\Model\Service\InvoiceService;
 use Psr\Log\LoggerInterface;
 
 class InvoiceCreate implements ObserverInterface {
-	
-	private $logger;
-	
-	/**
-	 * @var OrderRepositoryInterface
-	 */
-	protected $orderRepository;
-	
-	protected $invoiceService;
-	
-	protected $invoiceSender;
-	
-	public function __construct(LoggerInterface          $logger,
-	                            OrderRepositoryInterface $orderRepository,
-	                            InvoiceService           $invoiceService,
-	                            InvoiceSender            $invoiceSender) {
-		
-		$this->logger = $logger;
-		$this->orderRepository = $orderRepository;
-		$this->invoiceService = $invoiceService;
-		$this->invoiceSender = $invoiceSender;
-	}
-	
-	/**
-	 * @inheritdoc
-	 */
-	public function execute(Observer $observer) {
-		$orderId = $observer->getEvent()->getOrderId();
-		$this->logger->info(__("New Invoice for Order #%1.", $orderId));
-		
-		$order = $this->orderRepository->get($orderId);
-		$invoice = $this->invoiceService->prepareInvoice($order);
-		if (!$invoice) {
-			throw new LocalizedException(__('We can\'t save the invoice for order #%1.', $orderId));
-		}
-		if (!$invoice->getTotalQty()) {
-			throw new LocalizedException(__('You can\'t create an invoice without products for order #%1.', $orderId));
-		}
-		$invoice->setRequestedCaptureCase(Invoice::CAPTURE_ONLINE);
-		$invoice->register();
-		$invoice->getOrder()->setCustomerNoteNotify(false);
-		$invoice->getOrder()->setIsInProcess(true);
-		$invoice->pay()->save();
-		
-		try {
-			$this->invoiceSender->send($invoice);
-		} catch (\Exception $e) {
-			$this->logger->critical(sprintf("%s - Exception: %s", __METHOD__, $e->getMessage()));
-			$this->logger->critical(sprintf("%s - Exception: %s", __METHOD__, $e->getTraceAsString()));
-		}
-		
-		$order->addStatusHistoryComment(__("New Invoice for Order #%1.", $orderId))
-			->setIsCustomerNotified(true)
-			->save();
-	}
+
+  private $logger;
+
+  /**
+   * @var OrderRepositoryInterface
+   */
+  protected $orderRepository;
+
+  protected $invoiceService;
+
+  protected $invoiceSender;
+
+  public function __construct(LoggerInterface          $logger,
+                              OrderRepositoryInterface $orderRepository,
+                              InvoiceService           $invoiceService,
+                              InvoiceSender            $invoiceSender) {
+
+    $this->logger = $logger;
+    $this->orderRepository = $orderRepository;
+    $this->invoiceService = $invoiceService;
+    $this->invoiceSender = $invoiceSender;
+  }
+
+  /**
+   * @inheritdoc
+   */
+  public function execute(Observer $observer) {
+    $orderId = $observer->getEvent()->getOrderId();
+    $this->logger->info(__("New Invoice for Order #%1.", $orderId));
+
+    $order = $this->orderRepository->get($orderId);
+    $invoice = $this->invoiceService->prepareInvoice($order);
+    if (!$invoice) {
+      throw new LocalizedException(__('We can\'t save the invoice for order #%1.', $orderId));
+    }
+    if (!$invoice->getTotalQty()) {
+      throw new LocalizedException(__('You can\'t create an invoice without products for order #%1.', $orderId));
+    }
+    $invoice->setRequestedCaptureCase(Invoice::CAPTURE_ONLINE);
+    $invoice->register();
+    $invoice->getOrder()->setCustomerNoteNotify(false);
+    $invoice->getOrder()->setIsInProcess(true);
+    $invoice->pay()->save();
+
+    try {
+      $this->invoiceSender->send($invoice);
+    } catch (\Exception $e) {
+      $this->logger->critical('Exception', [
+        'message' => $e->getMessage(),
+        'trace' => $e->getTraceAsString()
+      ]);
+    }
+
+    $order->addStatusHistoryComment(__("New Invoice for Order #%1.", $orderId))
+      ->setIsCustomerNotified(true)
+      ->save();
+  }
 }

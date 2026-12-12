@@ -18,100 +18,63 @@ namespace Eloom\BlingNfe\Cron;
 use Eloom\Bling\Helper\Data as BlingHelper;
 use Eloom\BlingNfe\Api\NfeRepositoryInterface;
 use Eloom\BlingNfe\Helper\Data as Helper;
-use Eloom\BlingNfe\Lib\BlingApi;
-use Eloom\BlingNfe\Lib\Builder\Response\NFe\GetNFeBuilder as GetNFeRespondeBuilder;
-use Magento\Framework\Api\Filter;
-use Magento\Framework\Api\Search\FilterGroup;
+use Eloom\BlingNfe\Service\NfeService;
 use Magento\Framework\Api\SearchCriteriaBuilder;
-use Magento\Framework\App\ObjectManager;
 use Magento\Sales\Api\OrderRepositoryInterface;
-use Magento\Sales\Model\Order;
-use Magento\Sales\Model\OrderRepository;
 use Psr\Log\LoggerInterface;
 
 class NfeSyncronize {
 
-  private $nfeRepository;
-
-  private $searchCriteriaBuilder;
-
-  private $logger;
-
-  private $helper;
-
-  private $orderRepository;
-
-  public function __construct(LoggerInterface          $logger,
-                              NfeRepositoryInterface   $nfeRepository,
-                              SearchCriteriaBuilder    $searchCriteriaBuilder,
-                              Helper                   $helper,
-                              OrderRepositoryInterface $orderRepository) {
-    $this->logger = $logger;
-    $this->nfeRepository = $nfeRepository;
-    $this->searchCriteriaBuilder = $searchCriteriaBuilder;
-    $this->helper = $helper;
-    $this->orderRepository = $orderRepository;
+  public function __construct(private LoggerInterface          $logger,
+                              private NfeRepositoryInterface   $nfeRepository,
+                              private SearchCriteriaBuilder    $searchCriteriaBuilder,
+                              private OrderRepositoryInterface $orderRepository,
+                              private Helper                   $helper,
+                              private BlingHelper              $blingHelper,
+                              private NfeService               $nfeService) {
   }
 
   public function execute() {
     $searchCriteria = $this->searchCriteriaBuilder
-      ->addFilter('access_key', 'WAITING', 'eq')
+      ->addFilter('access_key', null, 'null')
       ->addFilter('created_at', date('Y-m-d H:i:s', strtotime('-1 day', time())), 'gt')
       ->create();
 
     $collection = $this->nfeRepository->getList($searchCriteria);
     $list = $collection->getItems();
+    $this->logger->info(__("Total NF-e to synchronize: %1", $collection->getTotalCount()));
 
-    if (count($list)) {
-      $helperBling = ObjectManager::getInstance()->get(BlingHelper::class);
-      $getNFeRespondeBuilder = ObjectManager::getInstance()->get(GetNFeRespondeBuilder::class);
+    if (!$collection->getTotalCount()) {
+      return;
+    }
 
-      foreach ($list as $model) {
-        try {
-          $this->logger->info(sprintf("%s - Synchronizing NF-e %s", __METHOD__, $model->getBlingNumber()));
-
-          $order = $this->orderRepository->get($model->getOrderId());
-
-          $storeId = $order->getStoreId();
-          $apiKey = $helperBling->getApiKey($storeId);
-          $serie = $this->helper->getSerieAR($storeId);
-
-          $blingApi = new BlingApi($apiKey);
-          $json = $blingApi->nfes()->find($model->getBlingNumber(), $serie);
-
-          $orderNfeResponse = $getNFeRespondeBuilder->build($json);
-
-          if ($orderNfeResponse->hasErrors()) {
-            foreach ($orderNfeResponse->getErrors() as $error) {
-              $this->logger->error(sprintf(__("Order %s - Error %s - %s"), $order->getIncrementId(), $error->getCode(), $error->getMessage()));
-
-              if ($error->canRemove()) {
-                $this->nfeRepository->delete($model);
-              }
-            }
-
-            continue;
-          }
-
-          $nfe = $orderNfeResponse->getLastNFe();
-          if ($nfe->getAccessKey()) {
-            $model->setAccessKey($nfe->getAccessKey());
-            $model->setDanfeUrl($nfe->getUrl());
-            $model->setStatus($nfe->getStatus());
-            $this->nfeRepository->save($model);
-
-            $comment = $this->helper->getCommentAR($storeId);
-            $comment = sprintf(__($comment), $model->getBlingNumber(), $nfe->getAccessKey());
-
-            $order->addStatusToHistory($order->getStatus(), $comment)
-              ->setIsCustomerNotified(true)
-              ->save();
-          }
-        } catch (\Exception $e) {
-          $this->logger->critical(sprintf("%s - Exception: %s", __METHOD__, $e->getMessage()));
-          $this->logger->critical(sprintf("%s - Exception: %s", __METHOD__, $e->getTraceAsString()));
+    foreach ($list as $model) {
+      try {
+        $this->logger->info("Synchronizing access key", ['blingId' => $model->getBlingId()]);
+        $order = $this->orderRepository->get($model->getOrderId());
+        $storeId = $order->getStoreId();
+        $nfe = $this->nfeService->get($storeId, $model->getBlingId());
+        if ($nfe->getChaveAcesso() == null) {
+          continue;
         }
+        $model->setAccessKey($nfe->getChaveAcesso());
+        $model->setDanfeUrl($nfe->getLinkDanfe());
+        $this->nfeRepository->save($model);
+
+        $comment = $this->helper->getCommentAR($storeId);
+        $comment = sprintf(__($comment), $model->getBlingNumber(), $nfe->getChaveAcesso());
+
+        $order->addStatusToHistory($order->getStatus(), $comment)
+          ->setIsCustomerNotified(true)
+          ->save();
+      } catch (\Exception $e) {
+        $this->logger->critical('Exception', [
+          'message' => $e->getMessage(),
+          'trace' => $e->getTraceAsString()
+        ]);
       }
+
+      usleep(NfeService::BLING_REQUEST_INTERVAL_MICROSECONDS);
     }
   }
 }

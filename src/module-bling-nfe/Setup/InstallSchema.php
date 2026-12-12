@@ -21,12 +21,12 @@ use Magento\Framework\Setup\ModuleContextInterface;
 use Magento\Framework\Setup\SchemaSetupInterface;
 
 class InstallSchema implements InstallSchemaInterface {
-	
-	public function install(SchemaSetupInterface   $setup,
-	                        ModuleContextInterface $context) {
-		
-		$setup->startSetup();
-		
-		$setup->endSetup();
-	}
+
+  public function install(SchemaSetupInterface   $setup,
+                          ModuleContextInterface $context) {
+
+    $setup->startSetup();
+
+    $setup->endSetup();
+  }
 }

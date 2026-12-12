@@ -15,21 +15,15 @@ declare(strict_types=1);
 
 namespace Eloom\BlingNfe\Model\ResourceModel\Nfe;
 
+use Eloom\BlingNfe\Model\Nfe;
+use Eloom\BlingNfe\Model\ResourceModel\Nfe as NfeResource;
 use Magento\Framework\Model\ResourceModel\Db\Collection\AbstractCollection;
 
 class Collection extends AbstractCollection {
-	
-	/**
-	 * @var string
-	 */
-	protected $_idFieldName = 'nfe_id';
-	
-	/**
-	 * Define resource model
-	 *
-	 * @return void
-	 */
-	protected function _construct() {
-		$this->_init(\Eloom\BlingNfe\Model\Nfe::class, \Eloom\BlingNfe\Model\ResourceModel\Nfe::class);
-	}
+
+  protected $_idFieldName = 'nfe_id';
+
+  protected function _construct(): void {
+    $this->_init(Nfe::class, NfeResource::class);
+  }
 }

@@ -15,8 +15,8 @@ declare(strict_types=1);
 
 namespace Eloom\BlingNfe\Observer\Sales\Order\Status\History;
 
-use Eloom\Bling\Lib\Http\Store;
 use Eloom\Bling\Helper\Data as BlingHelper;
+use Eloom\Bling\Lib\Http\Store;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
@@ -26,78 +26,56 @@ use Magento\Shipping\Model\ShipmentNotifier;
 use Psr\Log\LoggerInterface;
 
 class SaveAfterEvent implements ObserverInterface {
-	
-	/**
-	 * @var TrackFactory
-	 */
-	private $trackFactory;
-	
-	/**
-	 * @var ShipmentDocumentFactory
-	 */
-	private $shipmentDocumentFactory;
-	
-	/**
-	 * @var LoggerInterface
-	 */
-	private $logger;
-	
-	/**
-	 * @var ShipmentNotifier
-	 */
-	private $shipmentNotifier;
-	
-	/**
-	 * @var BlingHelper
-	 */
-	private $helper;
-	
-	public function __construct() {
-		$this->logger = ObjectManager::getInstance()->get(LoggerInterface::class);
-		$this->trackFactory = ObjectManager::getInstance()->get(TrackFactory::class);
-		$this->shipmentDocumentFactory = ObjectManager::getInstance()->get(ShipmentDocumentFactory::class);
-		$this->shipmentNotifier = ObjectManager::getInstance()->get(ShipmentNotifier::class);
-		$this->helper = ObjectManager::getInstance()->get(BlingHelper::class);
-	}
-	
-	public function execute(Observer $observer) {
-		
-		
-		return;
-		$history = $observer->getEvent()->getStatusHistory();
-		
-		$order = $history->getOrder();
-		if (!$order->canShip()) {
-			//throw new \Exception(__('Cannot do shipment for the order.'));
-		}
-		
-		$ea = $history->getExtensionAttributes();
-		if ($ea) {
-			if ($ea->getTracks() && count($ea->getTracks())) {
-				$shipment = $this->shipmentDocumentFactory->create($order);
-				
-				foreach ($ea->getTracks() as $track) {
-					$trackData = $this->trackFactory->create()->addData([
-						'carrier_code' => $track->getCarrierCode(),
-						'number' => $track->getTrackNumber(),
-						'title' => $track->getTitle(),
-					]);
-					//$shipment->addTrack($trackData);
-				}
-				
-				//$shipment->register();
-				//$shipment->getOrder()->setIsInProcess(true);
-				
-				try {
-					//$shipment->save();
-					//$shipment->getOrder()->save();
-					
-					//$this->$this->shipmentNotifier->notify($shipment);
-				} catch (\Exception $e) {
-					$this->logger->critical(sprintf("%s - Exception: %s", __METHOD__, $e->getMessage()));
-					$this->logger->critical(sprintf("%s - Exception: %s", __METHOD__, $e->getTraceAsString()));
-				}
-			}
-		}
-	}
+
+  public function __construct(private LoggerInterface         $logger,
+                              private TrackFactory            $trackFactory,
+                              private ShipmentDocumentFactory $shipmentDocumentFactory,
+                              private ShipmentNotifier        $shipmentNotifier,
+                              private BlingHelper             $helper) {
+
+  }
+
+  public function execute(Observer $observer) {
+    return;
+    $history = $observer->getEvent()->getStatusHistory();
+
+    $order = $history->getOrder();
+    if (!$order->canShip()) {
+      $this->logger->info("Order cannot be shipped", [
+        'incrementId' => $order->getIncrementId(),
+        'status' => $order->getStatus()
+      ]);
+    }
+
+    $ea = $history->getExtensionAttributes();
+    if ($ea) {
+      if ($ea->getTracks() && count($ea->getTracks())) {
+        $shipment = $this->shipmentDocumentFactory->create($order);
+
+        foreach ($ea->getTracks() as $track) {
+          $trackData = $this->trackFactory->create()->addData([
+            'carrier_code' => $track->getCarrierCode(),
+            'number' => $track->getTrackNumber(),
+            'title' => $track->getTitle(),
+          ]);
+          //$shipment->addTrack($trackData);
+        }
+
+        //$shipment->register();
+        //$shipment->getOrder()->setIsInProcess(true);
+
+        try {
+          //$shipment->save();
+          //$shipment->getOrder()->save();
+
+          //$this->$this->shipmentNotifier->notify($shipment);
+        } catch (\Exception $e) {
+          $this->logger->critical('Exception', [
+            'message' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+          ]);
+        }
+      }
+    }
+  }
 }

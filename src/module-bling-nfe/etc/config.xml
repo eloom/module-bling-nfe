@@ -6,9 +6,6 @@
                 <active>0</active>
                 <comment>NF-e Number: %s | NF-e Access Key: %s</comment>
             </nfe_ar>
-            <nfe_tracking>
-                <status_to_shipping>nfe_generated</status_to_shipping>
-            </nfe_tracking>
         </eloom_bling>
     </default>
 </config>

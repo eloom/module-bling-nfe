@@ -39,19 +39,16 @@
 "NF-e %1 generated","Nota Fiscal Eletrônica %1 gerada"
 "NF-e Number: %s | NF-e Access Key: %s","Número da nota fiscal: %s | Chave de acesso da nota fiscal: %s"
 "NF-e - Shipping","NF-e - Frete"
-"NF-e - Tracking","NF-e - Rastreamento"
 "NF-e - Outbound","NF-e - Saída"
 "NF-e - Inbound","NF-e - Entrada"
 
 # -- O
 "Order %1 - Status not allowed to generate NF-e AR.","Pedido %1 - Status não liberado para gerar NF-e de Saída."
-"Order shipping method","Método de frete do pedido"
 "Order %1 - Shipping method not found in mapping.","Pedido %1 - Método de frete não encontrado no mapeamento."
 "Order %1 - Payment method not found in mapping.","Pedido %1 - Método de pagamento do pedido não é compatível."
 "Order %1 - Error %2 - %3","Pedido %1 - Erro %2 - %3"
 "Order %1 - Successfully generated NF-e %2","Pedido %1 - Gerou Nota Fiscal %2"
 "Order status mapping to Bling","Mapeamento de status de pedido"
-"Order Status to Ship","Status do pedido para preencher o Envio"
 
 # -- P
 "Please enable NF-e / AR generation.","Habilite a geração de NF-e de Saída."
@@ -61,14 +58,10 @@
 "Service","Serviço"
 "Shipping method","Método de frete"
 "Ship mapping to Bling","Mapeamento de Frete - Loja > Bling"
-"Ship mapping from Bling","Mapeamento de Frete - Bling > Loja"
 "Ship comment","Comentário do envio"
 "Synchronizing NF-e %1", "Sincronizando NF-e %1"
 
 # -- T
-"Track number","Número do localizador"
-"Tracking shipping method","Método de Frete do Rastreamento"
-"Tracker field","Campo do rastreador"
 "Total NF-e to synchronize: %1", "Total de NF-e para sincronizar: %1"
 
 # -- Y

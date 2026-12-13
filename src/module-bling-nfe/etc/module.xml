@@ -4,6 +4,7 @@
 	<module name="Eloom_BlingNfe" setup_version="1.0.0">
 		<sequence>
 			<module name="Eloom_Bling"/>
+			<module name="Eloom_Telemetry"/>
 		</sequence>
 	</module>
 </config>

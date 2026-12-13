@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Eloom\BlingNfe\Setup;
 
+use Eloom\BlingNfe\Api\Data\AttributeInterface;
 use Magento\Catalog\Model\Product;
 use Magento\Eav\Model\Entity\Attribute\ScopedAttributeInterface;
 use Magento\Eav\Setup\EavSetupFactory;
@@ -32,8 +33,8 @@ class InstallData implements InstallDataInterface {
 
     $eavSetup = $this->eavSetupFactory->create(['setup' => $setup]);
 
-    if (!$eavSetup->getAttributeId(Product::ENTITY, 'nfe_ncm')) {
-      $eavSetup->addAttribute(Product::ENTITY, 'nfe_ncm', [
+    if (!$eavSetup->getAttributeId(Product::ENTITY, AttributeInterface::NFE_NCM)) {
+      $eavSetup->addAttribute(Product::ENTITY, AttributeInterface::NFE_NCM, [
         'group' => 'NF-e',
         'type' => 'varchar',
         'label' => 'NCM',
@@ -53,8 +54,8 @@ class InstallData implements InstallDataInterface {
       ]);
     }
 
-    if (!$eavSetup->getAttributeId(Product::ENTITY, 'nfe_um')) {
-      $eavSetup->addAttribute(Product::ENTITY, 'nfe_um', [
+    if (!$eavSetup->getAttributeId(Product::ENTITY, AttributeInterface::NFE_UM)) {
+      $eavSetup->addAttribute(Product::ENTITY, AttributeInterface::NFE_UM, [
         'group' => 'NF-e',
         'type' => 'varchar',
         'label' => 'Unidade de Medida',
@@ -81,8 +82,8 @@ class InstallData implements InstallDataInterface {
       ]);
     }
 
-    if (!$eavSetup->getAttributeId(Product::ENTITY, 'nfe_item_type')) {
-      $eavSetup->addAttribute(Product::ENTITY, 'nfe_item_type', [
+    if (!$eavSetup->getAttributeId(Product::ENTITY, AttributeInterface::NFE_ITEM_TYPE)) {
+      $eavSetup->addAttribute(Product::ENTITY, AttributeInterface::NFE_ITEM_TYPE, [
         'group' => 'NF-e',
         'type' => 'varchar',
         'label' => 'Tipo do Item',
@@ -109,8 +110,8 @@ class InstallData implements InstallDataInterface {
       ]);
     }
 
-    if (!$eavSetup->getAttributeId(Product::ENTITY, 'nfe_product_source')) {
-      $eavSetup->addAttribute(Product::ENTITY, 'nfe_product_source', [
+    if (!$eavSetup->getAttributeId(Product::ENTITY, AttributeInterface::NFE_PRODUCT_SOURCE)) {
+      $eavSetup->addAttribute(Product::ENTITY, AttributeInterface::NFE_PRODUCT_SOURCE, [
         'group' => 'NF-e',
         'type' => 'int',
         'label' => 'Origem',
@@ -144,8 +145,8 @@ class InstallData implements InstallDataInterface {
       ]);
     }
 
-    if (!$eavSetup->getAttributeId(Product::ENTITY, 'nfe_cest')) {
-      $eavSetup->addAttribute(Product::ENTITY, 'nfe_cest', [
+    if (!$eavSetup->getAttributeId(Product::ENTITY, AttributeInterface::NFE_CEST)) {
+      $eavSetup->addAttribute(Product::ENTITY, AttributeInterface::NFE_CEST, [
         'group' => 'NF-e',
         'type' => 'varchar',
         'label' => 'CEST',
@@ -165,8 +166,8 @@ class InstallData implements InstallDataInterface {
       ]);
     }
 
-    if (!$eavSetup->getAttributeId(Product::ENTITY, 'nfe_gtin')) {
-      $eavSetup->addAttribute(Product::ENTITY, 'nfe_gtin', [
+    if (!$eavSetup->getAttributeId(Product::ENTITY, AttributeInterface::NFE_GTIN)) {
+      $eavSetup->addAttribute(Product::ENTITY, AttributeInterface::NFE_GTIN, [
         'group' => 'NF-e',
         'type' => 'varchar',
         'label' => 'Gtin',

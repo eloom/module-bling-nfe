@@ -24,7 +24,8 @@
   "require": {
     "php": "~8.4",
     "magento/framework": "103.0.*",
-    "eloom/module-bling": "dev-main"
+    "eloom/module-bling": "dev-main",
+    "eloom/module-telemetry": "dev-main"
   },
   "license": [
     "OSL-3.0",

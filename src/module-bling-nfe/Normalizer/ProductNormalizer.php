@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Eloom\BlingNfe\Normalizer;
 
+use Eloom\BlingNfe\Api\Data\AttributeInterface;
 use Magento\Catalog\Model\Product;
 use Magento\Framework\Exception\LocalizedException;
 
@@ -26,9 +27,9 @@ class ProductNormalizer {
    */
   public function normalize(Product $product): array {
     $ncm = (string)$product->getNfeNcm();
-    $unitAttribute = (string)$product->getAttributeText('nfe_um');
-    $typeAttribute = (string)$product->getAttributeText('nfe_item_type');
-    $sourceAttribute = (string)$product->getAttributeText('nfe_product_source');
+    $unitAttribute = (string)$product->getAttributeText(AttributeInterface::NFE_UM);
+    $typeAttribute = (string)$product->getAttributeText(AttributeInterface::NFE_ITEM_TYPE);
+    $sourceAttribute = (string)$product->getAttributeText(AttributeInterface::NFE_PRODUCT_SOURCE);
 
     if ($ncm === '' || !preg_match('/\|\s*([A-Z]{2})\s*$/', $unitAttribute, $unitMatch) ||
       !preg_match('/\|\s*([PS])\s*$/', $typeAttribute, $typeMatch) ||

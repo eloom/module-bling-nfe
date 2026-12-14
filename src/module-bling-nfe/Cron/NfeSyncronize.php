@@ -112,7 +112,7 @@ class NfeSyncronize {
 
   private function recordRun(string $result): void {
     $this->metrics->increment(self::CRON_METRIC, [
-      'job' => 'synchronize_nfe',
+      'cron' => 'synchronize_nfe',
       'result' => $result,
     ], 1, '{run}');
   }
